@@ -1,0 +1,64 @@
+@import "tailwindcss";
+
+@theme {
+  --font-headline: "Plus Jakarta Sans", sans-serif;
+  --font-body: "Plus Jakarta Sans", sans-serif;
+
+  --color-primary: #e91e63;
+  --color-on-primary: #ffffff;
+  --color-primary-container: #ffd9e2;
+  --color-on-primary-container: #4d001d;
+  
+  --color-secondary: #2f6275;
+  --color-on-secondary: #ffffff;
+  --color-secondary-container: #b2e4fb;
+  --color-on-secondary-container: #1f5467;
+
+  --color-tertiary: #a33b66;
+  --color-tertiary-container: #ffd9e2;
+  --color-on-tertiary-container: #3e001d;
+
+  --color-surface: #fcf8f9;
+  --color-on-surface: #1e1a1b;
+  --color-surface-container: #f5e8eb;
+  --color-surface-container-lowest: #ffffff;
+  
+  --color-inverse-surface: #1e1a1b;
+  --color-outline: #857377;
+  --color-error: #ba1a1a;
+  --color-on-error: #ffffff;
+}
+
+@layer base {
+  body {
+    @apply bg-surface text-on-surface font-body overflow-x-hidden;
+    /* Prevent text selection to feel more like a native app */
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    /* Safe area padding for modern mobile devices */
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  /* Allow selection in inputs and textareas */
+  input, textarea, [contenteditable="true"] {
+    user-select: text;
+  }
+}
+
+@layer utilities {
+  .scrapbook-border {
+    @apply border-2 border-inverse-surface;
+  }
+  
+  .scrapbook-shadow {
+    @apply shadow-[4px_4px_0px_0px_rgba(30,26,27,1)];
+  }
+
+  .washi-tape {
+    @apply h-6 w-20 opacity-80 rotate-[-2deg] border-x-2 border-inverse-surface;
+  }
+}
+
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');

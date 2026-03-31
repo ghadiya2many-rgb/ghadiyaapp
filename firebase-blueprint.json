@@ -1,0 +1,65 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Stores user-specific information and settings.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "description": "The unique identifier for the user." },
+        "displayName": { "type": "string", "description": "The user's display name." },
+        "photoURL": { "type": "string", "description": "The URL to the user's profile photo." },
+        "email": { "type": "string", "description": "The user's email address." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "When the profile was created." }
+      },
+      "required": ["uid", "email"]
+    },
+    "JournalEntry": {
+      "title": "Journal Entry",
+      "description": "A single journal entry created by a user.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "The unique identifier for the journal entry." },
+        "userId": { "type": "string", "description": "The ID of the user who created the entry." },
+        "category": { "type": "string", "description": "The category of the journal (e.g., Daily Thoughts, Reflections)." },
+        "title": { "type": "string", "description": "The title of the journal entry." },
+        "content": { "type": "string", "description": "The main content of the journal entry." },
+        "date": { "type": "string", "format": "date-time", "description": "The date the entry is for." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "When the entry was created." }
+      },
+      "required": ["id", "userId", "content", "date", "category"]
+    },
+    "MonthlyChallenge": {
+      "title": "Monthly Challenge",
+      "description": "A challenge a user is participating in for a month.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "The unique identifier for the challenge." },
+        "userId": { "type": "string", "description": "The ID of the user participating in the challenge." },
+        "name": { "type": "string", "description": "The name of the challenge." },
+        "startDate": { "type": "string", "format": "date", "description": "The start date of the challenge." },
+        "endDate": { "type": "string", "format": "date", "description": "The end date of the challenge." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "When the challenge was created." },
+        "completedDates": { 
+          "type": "array", 
+          "items": { "type": "string" },
+          "description": "List of dates (ISO format) where the challenge was completed."
+        }
+      },
+      "required": ["id", "userId", "name", "startDate", "endDate"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "UserProfile",
+      "description": "User profile document."
+    },
+    "/users/{userId}/journals/{journalId}": {
+      "schema": "JournalEntry",
+      "description": "Collection of journal entries for a user."
+    },
+    "/users/{userId}/challenges/{challengeId}": {
+      "schema": "MonthlyChallenge",
+      "description": "Collection of monthly challenges for a user."
+    }
+  }
+}

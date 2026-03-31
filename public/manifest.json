@@ -1,0 +1,22 @@
+{
+  "name": "Bloom Journal",
+  "short_name": "Bloom",
+  "description": "A neo-scrapbook editorial journal for daily growth and challenges.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#fcf8f9",
+  "theme_color": "#e91e63",
+  "icons": [
+    {
+      "src": "https://picsum.photos/seed/bloom-icon/192/192",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "https://picsum.photos/seed/bloom-icon/512/512",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
