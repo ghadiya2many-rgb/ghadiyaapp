@@ -1,20 +1,60 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
-</div>
+# Bloom Journal
 
-# Run and deploy your AI Studio app
+A curated digital scrapbook and daily journal with a botanical aesthetic, now available as a native Android and iOS app.
 
-This contains everything you need to run your app locally.
+## Features
 
-View your app in AI Studio: https://ai.studio/apps/2e2c5edb-fc7b-408c-a755-8ff6f9a2d2c5
+### 📖 Mindful Journaling
+- **Daily Thoughts:** Capture your everyday reflections and feelings.
+- **Creative Ideas:** A dedicated space for your inspirations and brainwaves.
+- **Rich Entries:** Each entry supports a title, content, and category.
+- **Detailed View:** Read your past reflections in a beautiful, focused layout.
 
-## Run Locally
+### 🎯 Growth Challenges
+- **Flexible Timeframes:** Support for **Daily**, **Weekly**, and **Monthly** challenges.
+- **Progress Tracking:** Interactive calendar and progress bars to keep you motivated.
+- **Daily Notes:** Add specific notes and toggle completion for each day of your challenge.
+- **Visual Feedback:** Green checkmarks and progress indicators celebrate your consistency.
 
-**Prerequisites:**  Node.js
+### 🎨 Botanical Aesthetic
+- **Scrapbook Design:** A unique "hand-crafted" look with washi tape, dashed borders, and paper textures.
+- **Smooth Animations:** Powered by Framer Motion for a fluid, tactile feel.
+- **Responsive Layout:** Optimized for both mobile and desktop experiences.
 
+### 🔐 Secure & Real-time
+- **Google Authentication:** Secure login to keep your personal thoughts private.
+- **Cloud Sync:** Powered by Firebase Firestore for real-time updates across all your devices.
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+## Mobile Platform Support
+
+This project uses **Capacitor** to bridge the web application to native mobile platforms.
+
+### Prerequisites
+
+- **Node.js**: Installed on your local machine.
+- **Android Studio**: Required for building and running the Android app.
+- **Xcode**: Required for building and running the iOS app (macOS only).
+
+### Available Scripts
+
+- `npm run build`: Builds the web app and syncs it with both Android and iOS projects.
+- `npm run cap:sync`: Manually syncs web assets to the native projects.
+- `npm run cap:open:android`: Opens the Android project in Android Studio.
+- `npm run cap:build:android`: Triggers a native Android build.
+- `npm run cap:open:ios`: Opens the iOS project in Xcode.
+- `npm run cap:build:ios`: Triggers a native iOS build.
+
+### How to Build and Run
+
+#### Android
+1. Download the project source as a ZIP.
+2. Open the `android/` directory in Android Studio.
+3. Build the APK or run it on a physical device or emulator.
+
+#### iOS
+1. Download the project source as a ZIP.
+2. On a Mac, open the `ios/App/App.xcworkspace` file in Xcode.
+3. Build the IPA or run it on an iPhone or simulator.
+
+---
+Documentation generated for Bloom Journal mobile support.

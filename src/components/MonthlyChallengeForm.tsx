@@ -1,22 +1,27 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { ArrowLeft, Calendar, Target, Send } from 'lucide-react';
 import { cn } from '@/src/lib/utils';
+import { ChallengeType } from '../types';
 
 interface MonthlyChallengeFormProps {
+  type: ChallengeType;
   onBack: () => void;
   onSubmit: (data: any) => void;
 }
 
-export function MonthlyChallengeForm({ onBack, onSubmit }: MonthlyChallengeFormProps) {
+export function MonthlyChallengeForm({ type, onBack, onSubmit }: MonthlyChallengeFormProps) {
   const [formData, setFormData] = useState({
     name: '',
-    startDate: '',
+    startDate: new Date().toISOString().split('T')[0],
     endDate: ''
   });
 
   const [dateParts, setDateParts] = useState({
-    day: '',
-    month: '',
+    day: new Date().getUTCDate().toString(),
+    month: [
+      'January', 'February', 'March', 'April', 'May', 'June', 
+      'July', 'August', 'September', 'October', 'November', 'December'
+    ][new Date().getUTCMonth()],
     year: new Date().getUTCFullYear().toString()
   });
 
@@ -25,28 +30,31 @@ export function MonthlyChallengeForm({ onBack, onSubmit }: MonthlyChallengeFormP
     'July', 'August', 'September', 'October', 'November', 'December'
   ];
 
+  useEffect(() => {
+    // Set default end date based on type
+    const start = new Date(formData.startDate);
+    let end = new Date(start);
+
+    if (type === 'daily') {
+      end = new Date(start);
+    } else if (type === 'weekly') {
+      end.setUTCDate(start.getUTCDate() + 6);
+    } else if (type === 'monthly') {
+      end.setUTCMonth(start.getUTCMonth() + 1);
+      end.setUTCDate(end.getUTCDate() - 1);
+    }
+
+    setFormData(prev => ({ ...prev, endDate: end.toISOString().split('T')[0] }));
+  }, [type, formData.startDate]);
+
   const updateDates = (day: string, month: string, year: string) => {
     if (!day || !month || !year) return;
 
     const monthIndex = months.indexOf(month);
     const startDateObj = new Date(Date.UTC(parseInt(year), monthIndex, parseInt(day)));
-    
     const start = startDateObj.toISOString().split('T')[0];
     
-    // Get days in the month of the start date
-    const daysInMonth = new Date(parseInt(year), monthIndex + 1, 0).getUTCDate();
-    
-    // Calculate end date (start date + daysInMonth - 1)
-    const endDateObj = new Date(startDateObj);
-    endDateObj.setUTCDate(startDateObj.getUTCDate() + daysInMonth - 1);
-    
-    const end = endDateObj.toISOString().split('T')[0];
-    
-    setFormData(prev => ({ 
-      ...prev, 
-      startDate: start,
-      endDate: end
-    }));
+    setFormData(prev => ({ ...prev, startDate: start }));
   };
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -56,6 +64,12 @@ export function MonthlyChallengeForm({ onBack, onSubmit }: MonthlyChallengeFormP
 
   const years = Array.from({ length: 5 }, (_, i) => (new Date().getUTCFullYear() + i).toString());
   const days = Array.from({ length: 31 }, (_, i) => (i + 1).toString());
+
+  const typeLabels = {
+    daily: "Today's Challenge",
+    weekly: "Weekly Challenge",
+    monthly: "Monthly Challenge"
+  };
 
   return (
     <div className="px-6 pt-8 pb-20 space-y-10">
@@ -67,7 +81,7 @@ export function MonthlyChallengeForm({ onBack, onSubmit }: MonthlyChallengeFormP
         >
           <ArrowLeft className="w-6 h-6" />
         </button>
-        <h2 className="text-3xl font-black text-on-surface tracking-tighter">New Monthly Challenge</h2>
+        <h2 className="text-3xl font-black text-on-surface tracking-tighter">New {typeLabels[type]}</h2>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-8">
@@ -81,7 +95,7 @@ export function MonthlyChallengeForm({ onBack, onSubmit }: MonthlyChallengeFormP
               <input 
                 type="text" 
                 required
-                placeholder="e.g. 30 Days of Sketching"
+                placeholder={type === 'daily' ? "e.g. Drink 2L water" : type === 'weekly' ? "e.g. Morning Yoga" : "e.g. 30 Days of Sketching"}
                 className="w-full p-4 bg-surface-container scrapbook-border rounded-xl font-bold focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all"
                 value={formData.name}
                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
@@ -90,7 +104,7 @@ export function MonthlyChallengeForm({ onBack, onSubmit }: MonthlyChallengeFormP
 
             {/* Start Date Dropdowns */}
             <div className="space-y-2">
-              <label className="block text-xs font-black uppercase tracking-widest text-outline">2. Starting Date (Day, Month, Year)</label>
+              <label className="block text-xs font-black uppercase tracking-widest text-outline">2. Starting Date</label>
               <div className="grid grid-cols-3 gap-3">
                 <select 
                   required
@@ -179,7 +193,7 @@ export function MonthlyChallengeForm({ onBack, onSubmit }: MonthlyChallengeFormP
       <div className="flex items-center gap-4 p-6 bg-secondary-container/30 scrapbook-border rounded-2xl border-dashed">
         <Target className="w-10 h-10 text-secondary shrink-0" />
         <p className="text-sm font-medium leading-tight">
-          Monthly challenges are about <span className="font-black">consistency</span>. Pick a goal that excites you but is realistic for 30 days!
+          {type === 'daily' ? "Daily challenges are about small wins. Keep it simple!" : type === 'weekly' ? "Weekly challenges build momentum. Stay consistent!" : "Monthly challenges are about long-term growth. Pick a goal that excites you!"}
         </p>
       </div>
     </div>

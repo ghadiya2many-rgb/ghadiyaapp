@@ -4,9 +4,9 @@ import { cn } from '@/src/lib/utils';
 import { MonthlyChallengeForm } from './MonthlyChallengeForm';
 import { MonthlyChallengesList } from './MonthlyChallengesList';
 import { ChallengeDetailView } from './ChallengeDetailView';
-import { MonthlyChallenge } from '../types';
+import { Challenge, ChallengeType } from '../types';
 import { db, OperationType, handleFirestoreError } from '../firebase';
-import { collection, onSnapshot, addDoc, Timestamp, query, orderBy, deleteDoc, doc } from 'firebase/firestore';
+import { collection, onSnapshot, addDoc, Timestamp, query, orderBy, deleteDoc, doc, setDoc, where } from 'firebase/firestore';
 import { useFirebase } from '../contexts/FirebaseContext';
 
 interface ChallengesViewProps {
@@ -15,47 +15,58 @@ interface ChallengesViewProps {
 
 export function ChallengesView({ onBack }: ChallengesViewProps) {
   const { user } = useFirebase();
-  const [activeSubView, setActiveSubView] = useState<'list' | 'monthly-form' | 'monthly-list' | 'monthly-detail'>('list');
-  const [monthlyChallenges, setMonthlyChallenges] = useState<MonthlyChallenge[]>([]);
+  const [activeSubView, setActiveSubView] = useState<'list' | 'form' | 'challenges-list' | 'detail'>('list');
+  const [activeType, setActiveType] = useState<ChallengeType>('monthly');
+  const [challenges, setChallenges] = useState<Challenge[]>([]);
   const [selectedChallengeId, setSelectedChallengeId] = useState<string | null>(null);
 
-  const selectedChallenge = monthlyChallenges.find(c => c.id === selectedChallengeId);
+  const selectedChallenge = challenges.find(c => c.id === selectedChallengeId);
 
   // Load challenges from Firestore on mount
   useEffect(() => {
     if (!user) return;
 
     const challengesRef = collection(db, 'users', user.uid, 'challenges');
-    const q = query(challengesRef, orderBy('createdAt', 'desc'));
+    const q = query(
+      challengesRef, 
+      where('type', '==', activeType),
+      orderBy('createdAt', 'desc')
+    );
 
     const unsubscribe = onSnapshot(q, (snapshot) => {
-      const challenges = snapshot.docs.map(doc => ({
-        id: doc.id,
-        ...doc.data()
-      })) as MonthlyChallenge[];
-      setMonthlyChallenges(challenges);
+      const loadedChallenges = snapshot.docs.map(doc => {
+        const data = doc.data();
+        return {
+          ...data,
+          id: doc.id,
+        };
+      }) as Challenge[];
+      setChallenges(loadedChallenges);
     }, (error) => {
       handleFirestoreError(error, OperationType.LIST, `users/${user.uid}/challenges`);
     });
 
     return () => unsubscribe();
-  }, [user]);
+  }, [user, activeType]);
 
   const saveChallenge = async (data: any) => {
     if (!user) return;
 
     try {
-      const challengesRef = collection(db, 'users', user.uid, 'challenges');
-      await addDoc(challengesRef, {
-        id: Date.now().toString(),
+      const challengeId = Date.now().toString();
+      const challengeRef = doc(db, 'users', user.uid, 'challenges', challengeId);
+      
+      await setDoc(challengeRef, {
+        id: challengeId,
         userId: user.uid,
         name: data.name,
+        type: activeType,
         startDate: data.startDate,
         endDate: data.endDate,
         createdAt: Timestamp.now(),
         completedDates: [],
       });
-      setActiveSubView('monthly-list');
+      setActiveSubView('challenges-list');
     } catch (error) {
       handleFirestoreError(error, OperationType.CREATE, `users/${user.uid}/challenges`);
     }
@@ -72,36 +83,43 @@ export function ChallengesView({ onBack }: ChallengesViewProps) {
     }
   };
 
-  if (activeSubView === 'monthly-form') {
+  const handleOptionClick = (type: ChallengeType) => {
+    setActiveType(type);
+    setActiveSubView('challenges-list');
+  };
+
+  if (activeSubView === 'form') {
     return (
       <MonthlyChallengeForm 
-        onBack={() => setActiveSubView('monthly-list')} 
+        type={activeType}
+        onBack={() => setActiveSubView('challenges-list')} 
         onSubmit={saveChallenge} 
       />
     );
   }
 
-  if (activeSubView === 'monthly-list') {
+  if (activeSubView === 'challenges-list') {
     return (
       <MonthlyChallengesList 
-        challenges={monthlyChallenges}
+        type={activeType}
+        challenges={challenges}
         onBack={() => setActiveSubView('list')}
-        onAddNew={() => setActiveSubView('monthly-form')}
+        onAddNew={() => setActiveSubView('form')}
         onChallengeClick={(challenge) => {
           setSelectedChallengeId(challenge.id);
-          setActiveSubView('monthly-detail');
+          setActiveSubView('detail');
         }}
         onDelete={deleteChallenge}
       />
     );
   }
 
-  if (activeSubView === 'monthly-detail' && selectedChallenge) {
+  if (activeSubView === 'detail' && selectedChallenge) {
     return (
       <ChallengeDetailView 
         challenge={selectedChallenge}
         onBack={() => {
-          setActiveSubView('monthly-list');
+          setActiveSubView('challenges-list');
           setSelectedChallengeId(null);
         }}
       />
@@ -128,22 +146,24 @@ export function ChallengesView({ onBack }: ChallengesViewProps) {
           description="Small wins for a better day"
           icon={<Target className="w-8 h-8" />} 
           color="primary" 
-          count="3 active"
+          count={activeType === 'daily' ? `${challenges.length} active` : "Daily goals"}
+          onClick={() => handleOptionClick('daily')}
         />
         <ChallengeOption 
           title="Weekly Challenges" 
           description="Building consistent habits"
           icon={<Trophy className="w-8 h-8" />} 
           color="secondary" 
-          count="1 active"
+          count={activeType === 'weekly' ? `${challenges.length} active` : "Weekly goals"}
+          onClick={() => handleOptionClick('weekly')}
         />
         <ChallengeOption 
           title="Monthly Challenges" 
           description="Long-term growth & exploration"
           icon={<Calendar className="w-8 h-8" />} 
           color="tertiary" 
-          count={`${monthlyChallenges.length} active`}
-          onClick={() => setActiveSubView('monthly-list')}
+          count={activeType === 'monthly' ? `${challenges.length} active` : "Monthly goals"}
+          onClick={() => handleOptionClick('monthly')}
         />
       </div>
 

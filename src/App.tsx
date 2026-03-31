@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Layout } from './components/Layout';
 import { JournalDetail } from './components/JournalDetail';
+import { JournalEntryView } from './components/JournalEntryView';
 import { ScrapbookHome } from './components/ScrapbookHome';
 import { ChallengesView } from './components/ChallengesView';
 import { JournalForm } from './components/JournalForm';
@@ -10,8 +11,17 @@ import { FirebaseProvider, useFirebase } from './contexts/FirebaseContext';
 function AppContent() {
   const { user, loading, login, logout } = useFirebase();
   const [activeTab, setActiveTab] = useState<'journals' | 'todo' | 'settings'>('journals');
-  const [view, setView] = useState<'home' | 'detail' | 'challenges' | 'new-entry'>('home');
+  const [view, setView] = useState<'home' | 'detail' | 'challenges' | 'new-entry' | 'entry-view' | 'edit-entry'>('home');
   const [selectedCategory, setSelectedCategory] = useState<string | undefined>(undefined);
+  const [selectedEntry, setSelectedEntry] = useState<any | null>(null);
+
+  // Reset to home view when user logs in
+  useEffect(() => {
+    if (user) {
+      setActiveTab('journals');
+      setView('home');
+    }
+  }, [user]);
 
   const handleTabChange = (tab: 'journals' | 'todo' | 'settings') => {
     setActiveTab(tab);
@@ -23,6 +33,11 @@ function AppContent() {
   const handleCardClick = (newView: 'detail' | 'challenges', category?: string) => {
     setView(newView);
     setSelectedCategory(category);
+  };
+
+  const handleEntryClick = (entry: any) => {
+    setSelectedEntry(entry);
+    setView('entry-view');
   };
 
   if (loading) {
@@ -60,7 +75,14 @@ function AppContent() {
     <Layout 
       activeTab={activeTab} 
       onTabChange={handleTabChange}
-      title={view === 'detail' ? (selectedCategory || "Journal") : view === 'challenges' ? "Challenges" : view === 'new-entry' ? "New Entry" : "Bloom Journal"}
+      title={
+        view === 'detail' ? (selectedCategory || "Journal") : 
+        view === 'challenges' ? "Challenges" : 
+        view === 'new-entry' ? "New Entry" : 
+        view === 'entry-view' ? "Reflection" :
+        view === 'edit-entry' ? "Edit Entry" :
+        "Bloom Journal"
+      }
     >
       {activeTab === 'journals' && (
         <>
@@ -69,9 +91,11 @@ function AppContent() {
           )}
           
           {view === 'detail' && (
-            <div onClick={() => setView('home')} className="cursor-pointer">
-              <JournalDetail category={selectedCategory} />
-            </div>
+            <JournalDetail 
+              category={selectedCategory} 
+              onBack={() => setView('home')} 
+              onEntryClick={handleEntryClick}
+            />
           )}
 
           {view === 'challenges' && (
@@ -80,13 +104,30 @@ function AppContent() {
 
           {view === 'new-entry' && (
             <JournalForm 
-              onBack={() => setView('home')} 
-              onSubmit={() => setView('home')} 
+              onBack={() => setView('detail')} 
+              onSubmit={() => setView('detail')} 
+              initialCategory={selectedCategory}
+            />
+          )}
+
+          {view === 'entry-view' && (
+            <JournalEntryView 
+              entry={selectedEntry} 
+              onBack={() => setView('detail')} 
+              onEdit={() => setView('edit-entry')}
+            />
+          )}
+
+          {view === 'edit-entry' && (
+            <JournalForm 
+              entry={selectedEntry}
+              onBack={() => setView('entry-view')} 
+              onSubmit={() => setView('entry-view')} 
             />
           )}
           
           {/* FAB */}
-          {view === 'home' && (
+          {view === 'detail' && (selectedCategory === 'Daily Thoughts' || selectedCategory === 'Creative Ideas') && (
             <button 
               onClick={() => setView('new-entry')}
               className="fixed right-6 bottom-28 w-16 h-16 bg-primary text-white scrapbook-border rounded-full flex items-center justify-center scrapbook-shadow active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition-all z-40"

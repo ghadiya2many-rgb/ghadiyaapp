@@ -33,6 +33,7 @@ service cloud.firestore {
     //   - startDate: string (required)
     //   - endDate: string (required)
     //   - createdAt: timestamp
+    //   - notes: map
     //
     // ===============================================================
 
@@ -85,12 +86,14 @@ service cloud.firestore {
     }
 
     function isValidChallenge(data) {
-      return hasOnlyAllowedFields(['id', 'userId', 'name', 'startDate', 'endDate', 'createdAt', 'completedDates']) &&
+      return hasOnlyAllowedFields(['id', 'userId', 'name', 'type', 'startDate', 'endDate', 'createdAt', 'completedDates', 'notes']) &&
              data.id is string && data.id.size() > 0 &&
              data.userId is string && data.userId.size() > 0 &&
              data.name is string && data.name.size() > 0 && data.name.size() < 100 &&
+             data.type is string && data.type in ['daily', 'weekly', 'monthly'] &&
              data.startDate is string && data.endDate is string &&
-             (!('completedDates' in data) || data.completedDates is list);
+             (!('completedDates' in data) || data.completedDates is list) &&
+             (!('notes' in data) || data.notes is map);
     }
 
     // ===============================================================

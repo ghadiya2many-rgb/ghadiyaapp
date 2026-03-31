@@ -1,18 +1,43 @@
 import React, { useState } from 'react';
 import { ArrowLeft, Plus, Calendar, Target, Trophy, Trash2, X, AlertTriangle } from 'lucide-react';
 import { cn } from '@/src/lib/utils';
-import { MonthlyChallenge } from '../types';
+import { Challenge, ChallengeType } from '../types';
 
 interface MonthlyChallengesListProps {
-  challenges: MonthlyChallenge[];
+  type: ChallengeType;
+  challenges: Challenge[];
   onBack: () => void;
   onAddNew: () => void;
-  onChallengeClick: (challenge: MonthlyChallenge) => void;
+  onChallengeClick: (challenge: Challenge) => void;
   onDelete: (id: string) => void;
 }
 
-export function MonthlyChallengesList({ challenges, onBack, onAddNew, onChallengeClick, onDelete }: MonthlyChallengesListProps) {
+export function MonthlyChallengesList({ type, challenges, onBack, onAddNew, onChallengeClick, onDelete }: MonthlyChallengesListProps) {
   const [challengeToDelete, setChallengeToDelete] = useState<string | null>(null);
+
+  const typeLabels = {
+    daily: "Today's Challenges",
+    weekly: "Weekly Challenges",
+    monthly: "Monthly Challenges"
+  };
+
+  const typeIcons = {
+    daily: <Target className="w-6 h-6" />,
+    weekly: <Trophy className="w-6 h-6" />,
+    monthly: <Calendar className="w-6 h-6" />
+  };
+
+  const typeColors = {
+    daily: "bg-primary-container text-on-primary-container",
+    weekly: "bg-secondary-container text-on-secondary-container",
+    monthly: "bg-tertiary-container text-on-tertiary-container"
+  };
+
+  const getTargetDays = () => {
+    if (type === 'daily') return 1;
+    if (type === 'weekly') return 7;
+    return 30;
+  };
 
   return (
     <div className="px-6 pt-8 pb-20 space-y-10 relative">
@@ -25,7 +50,7 @@ export function MonthlyChallengesList({ challenges, onBack, onAddNew, onChalleng
           >
             <ArrowLeft className="w-6 h-6" />
           </button>
-          <h2 className="text-3xl font-black text-on-surface tracking-tighter">Monthly Challenges</h2>
+          <h2 className="text-3xl font-black text-on-surface tracking-tighter">{typeLabels[type]}</h2>
         </div>
         <button 
           onClick={onAddNew}
@@ -39,11 +64,11 @@ export function MonthlyChallengesList({ challenges, onBack, onAddNew, onChalleng
       <div className="space-y-6">
         {challenges.length === 0 ? (
           <div className="bg-surface-container-lowest scrapbook-border p-10 rounded-2xl scrapbook-shadow text-center space-y-4">
-            <div className="w-20 h-20 bg-secondary-container rounded-full flex items-center justify-center mx-auto scrapbook-border">
-              <Target className="w-10 h-10 text-secondary" />
+            <div className={cn("w-20 h-20 rounded-full flex items-center justify-center mx-auto scrapbook-border", typeColors[type])}>
+              {typeIcons[type]}
             </div>
             <h3 className="text-xl font-black">No challenges yet!</h3>
-            <p className="font-medium opacity-70">Start your growth journey by creating your first monthly challenge.</p>
+            <p className="font-medium opacity-70">Start your growth journey by creating your first {type === 'daily' ? 'daily' : type === 'weekly' ? 'weekly' : 'monthly'} challenge.</p>
             <button 
               onClick={onAddNew}
               className="px-6 py-3 bg-primary text-white scrapbook-border rounded-xl font-black scrapbook-shadow active:translate-x-[2px] active:translate-y-[2px] active:shadow-none transition-all"
@@ -62,12 +87,12 @@ export function MonthlyChallengesList({ challenges, onBack, onAddNew, onChalleng
               <div className="relative bg-surface-container-lowest scrapbook-border rounded-2xl p-6 space-y-4">
                 <div className="flex items-start justify-between">
                   <div className="flex items-center gap-4">
-                    <div className="p-3 bg-tertiary-container text-on-tertiary-container scrapbook-border rounded-xl">
-                      <Calendar className="w-6 h-6" />
+                    <div className={cn("p-3 scrapbook-border rounded-xl", typeColors[type])}>
+                      {typeIcons[type]}
                     </div>
                     <div>
                       <h3 className="text-xl font-black">{challenge.name}</h3>
-                      <p className="text-xs font-bold opacity-70 uppercase tracking-wider">Monthly Journey</p>
+                      <p className="text-xs font-bold opacity-70 uppercase tracking-wider">{type === 'daily' ? 'Daily' : type === 'weekly' ? 'Weekly' : 'Monthly'} Journey</p>
                     </div>
                   </div>
                   <div className="flex items-center gap-2">
@@ -102,13 +127,13 @@ export function MonthlyChallengesList({ challenges, onBack, onAddNew, onChalleng
                   <div className="flex justify-between items-center">
                     <span className="text-[10px] font-bold uppercase opacity-60">Progress</span>
                     <span className="text-[10px] font-black">
-                      {Math.round(((challenge.completedDates?.length || 0) / 30) * 100)}%
+                      {Math.round(((challenge.completedDates?.length || 0) / getTargetDays()) * 100)}%
                     </span>
                   </div>
                   <div className="h-4 bg-surface-container scrapbook-border rounded-full overflow-hidden">
                     <div 
                       className="h-full bg-primary transition-all duration-500 scrapbook-border-r" 
-                      style={{ width: `${Math.min(100, ((challenge.completedDates?.length || 0) / 30) * 100)}%` }}
+                      style={{ width: `${Math.min(100, ((challenge.completedDates?.length || 0) / getTargetDays()) * 100)}%` }}
                     ></div>
                   </div>
                 </div>

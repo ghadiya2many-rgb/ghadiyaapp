@@ -28,14 +28,15 @@
       },
       "required": ["id", "userId", "content", "date", "category"]
     },
-    "MonthlyChallenge": {
-      "title": "Monthly Challenge",
-      "description": "A challenge a user is participating in for a month.",
+    "Challenge": {
+      "title": "Challenge",
+      "description": "A challenge a user is participating in (daily, weekly, or monthly).",
       "type": "object",
       "properties": {
         "id": { "type": "string", "description": "The unique identifier for the challenge." },
         "userId": { "type": "string", "description": "The ID of the user participating in the challenge." },
         "name": { "type": "string", "description": "The name of the challenge." },
+        "type": { "type": "string", "enum": ["daily", "weekly", "monthly"], "description": "The type of challenge." },
         "startDate": { "type": "string", "format": "date", "description": "The start date of the challenge." },
         "endDate": { "type": "string", "format": "date", "description": "The end date of the challenge." },
         "createdAt": { "type": "string", "format": "date-time", "description": "When the challenge was created." },
@@ -43,9 +44,13 @@
           "type": "array", 
           "items": { "type": "string" },
           "description": "List of dates (ISO format) where the challenge was completed."
+        },
+        "notes": {
+          "type": "object",
+          "description": "Map of dates to note content for the challenge."
         }
       },
-      "required": ["id", "userId", "name", "startDate", "endDate"]
+      "required": ["id", "userId", "name", "type", "startDate", "endDate"]
     }
   },
   "firestore": {
@@ -58,8 +63,8 @@
       "description": "Collection of journal entries for a user."
     },
     "/users/{userId}/challenges/{challengeId}": {
-      "schema": "MonthlyChallenge",
-      "description": "Collection of monthly challenges for a user."
+      "schema": "Challenge",
+      "description": "Collection of challenges (daily, weekly, monthly) for a user."
     }
   }
 }

@@ -1,20 +1,22 @@
 import React, { useState } from 'react';
 import { ArrowLeft, Send, BookOpen } from 'lucide-react';
 import { db, OperationType, handleFirestoreError } from '../firebase';
-import { collection, addDoc, Timestamp } from 'firebase/firestore';
+import { collection, addDoc, Timestamp, doc, updateDoc } from 'firebase/firestore';
 import { useFirebase } from '../contexts/FirebaseContext';
 
 interface JournalFormProps {
   onBack: () => void;
   onSubmit: () => void;
+  initialCategory?: string;
+  entry?: any;
 }
 
-export function JournalForm({ onBack, onSubmit }: JournalFormProps) {
+export function JournalForm({ onBack, onSubmit, initialCategory, entry }: JournalFormProps) {
   const { user } = useFirebase();
   const [formData, setFormData] = useState({
-    title: '',
-    content: '',
-    category: 'Daily Thoughts'
+    title: entry?.title || '',
+    content: entry?.content || '',
+    category: entry?.category || initialCategory || 'Daily Thoughts'
   });
 
   const categories = ['Daily Thoughts', 'Reflections', 'Creative Ideas'];
@@ -24,19 +26,29 @@ export function JournalForm({ onBack, onSubmit }: JournalFormProps) {
     if (!user) return;
 
     try {
-      const journalsRef = collection(db, 'users', user.uid, 'journals');
-      await addDoc(journalsRef, {
-        id: Date.now().toString(),
-        userId: user.uid,
-        category: formData.category,
-        title: formData.title,
-        content: formData.content,
-        date: new Date().toISOString(),
-        createdAt: Timestamp.now(),
-      });
+      if (entry) {
+        const entryRef = doc(db, 'users', user.uid, 'journals', entry.id);
+        await updateDoc(entryRef, {
+          category: formData.category,
+          title: formData.title,
+          content: formData.content,
+        });
+      } else {
+        const journalsRef = collection(db, 'users', user.uid, 'journals');
+        await addDoc(journalsRef, {
+          id: Date.now().toString(),
+          userId: user.uid,
+          category: formData.category,
+          title: formData.title,
+          content: formData.content,
+          date: new Date().toISOString(),
+          createdAt: Timestamp.now(),
+        });
+      }
       onSubmit();
     } catch (error) {
-      handleFirestoreError(error, OperationType.CREATE, `users/${user.uid}/journals`);
+      const path = entry ? `users/${user.uid}/journals/${entry.id}` : `users/${user.uid}/journals`;
+      handleFirestoreError(error, entry ? OperationType.UPDATE : OperationType.CREATE, path);
     }
   };
 
@@ -49,7 +61,7 @@ export function JournalForm({ onBack, onSubmit }: JournalFormProps) {
         >
           <ArrowLeft className="w-6 h-6" />
         </button>
-        <h2 className="text-3xl font-black text-on-surface tracking-tighter">New Entry</h2>
+        <h2 className="text-3xl font-black text-on-surface tracking-tighter">{entry ? 'Edit Entry' : 'New Entry'}</h2>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-6">
